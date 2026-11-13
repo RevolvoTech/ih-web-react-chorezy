@@ -20,6 +20,8 @@ import { AdminButton } from "./ui";
 import { WorkspaceProvider, useWorkspace } from "./workspace-state";
 
 const sections = [
+  { slug: "deletions", title: "Account deletion", icon: IconFolderSearch,
+    description: "Review deletion requests and keep account holders informed.", accent: "blue", group: "Workspace" },
   {
     slug: "cases",
     title: "Case files",

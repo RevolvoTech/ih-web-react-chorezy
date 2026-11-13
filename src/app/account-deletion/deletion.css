@@ -1,0 +1,21 @@
+.deletion-main { padding-block: 9rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); gap: 3rem; align-items: start; }
+.deletion-intro h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; }
+.deletion-intro p, .deletion-explanation p { color: var(--ink-soft); line-height: 1.65; margin-block: 1rem; }
+.deletion-card { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius-card); padding: 1.5rem; min-width: 0; }
+.deletion-card h2 { font-size: 1.4rem; margin: 0 0 1rem; }
+.deletion-card h3 { margin: 0 0 .6rem; }
+.deletion-card p { line-height: 1.55; margin: .8rem 0; overflow-wrap: anywhere; }
+.deletion-card label { display: grid; gap: .4rem; margin: 1rem 0; font-weight: 600; }
+.deletion-card input:not([type=checkbox]), .deletion-card select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: .7rem; color: var(--ink); background: var(--surface); font: inherit; }
+.deletion-card :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.deletion-card .button { width: 100%; margin-top: 1rem; white-space: normal; text-align: center; min-height: 44px; }
+.deletion-card button:disabled { cursor: default; opacity: .5; }
+.deletion-card .deletion-confirm { grid-template-columns: 24px minmax(0, 1fr); font-weight: 400; line-height: 1.5; padding-block: .5rem; }
+.deletion-confirm input { width: 20px; height: 20px; margin-top: .25rem; accent-color: var(--blue); }
+.deletion-link { display: block; min-height: 44px; border: none; background: transparent; color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit; margin: .4rem auto; }
+.deletion-danger { background: #b42318; color: white; border: 0; }
+.deletion-notice { padding: 1rem; background: var(--surface-blue); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.deletion-notice--error { background: #fff0ee; color: #8b2018; }
+.deletion-small { font-size: .85rem; color: var(--ink-soft); }
+.deletion-explanation { grid-column: 1 / -1; max-width: 48rem; }
+@media (max-width: 760px) { .deletion-main { grid-template-columns: minmax(0, 1fr); padding-top: 7rem; gap: 1.75rem; } .deletion-card { padding: 1.2rem; } }

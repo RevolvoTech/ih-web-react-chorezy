@@ -3,6 +3,7 @@ export const adminSections = [
   "cases",
   "overview",
   "support",
+  "deletions",
   "safety",
   "emergency",
   "trust",

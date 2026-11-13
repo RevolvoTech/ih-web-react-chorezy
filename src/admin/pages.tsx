@@ -8,6 +8,7 @@ import { useRemote } from "./hooks";
 import { canAct, useWorkspace } from "./workspace-state";
 import { SafetyPage } from "./safety";
 import { SupportPage } from "./support";
+import { DeletionsPage } from "./deletions";
 import { AttentionPage } from "./attention";
 import { CasesPage } from "./cases";
 import { DetailSkeleton, WorkspaceSkeleton } from "./loading";
@@ -28,7 +29,7 @@ import {
 import type { EmergencyIncident, TrustCase } from "./contracts";
 
 export function AdminSection({ section }: { section: string }) {
-  return section === "attention" ? (
+  return section === "deletions" ? <DeletionsPage /> : section === "attention" ? (
     <AttentionPage />
   ) : section === "cases" ? (
     <Suspense fallback={<DetailSkeleton />}>

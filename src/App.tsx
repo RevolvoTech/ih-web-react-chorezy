@@ -116,6 +116,7 @@ export function Footer() {
             <h2>Trust</h2>
             <Link href="/safety/">Safety</Link>
             <Link href="/privacy/">Privacy</Link>
+              <Link href="/account-deletion/">Delete account</Link>
             <Link href="/terms/">Terms</Link>
           </div>
         </nav>

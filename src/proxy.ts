@@ -7,6 +7,10 @@ export function proxy(request: NextRequest) {
   // Staff can operate from outside the consumer launch region. Data access is
   // still authorized by Supabase and every Chorezy admin API endpoint.
   if (
+    request.nextUrl.pathname === "/account-deletion" ||
+    request.nextUrl.pathname === "/account-deletion/" ||
+    request.nextUrl.pathname === "/privacy" ||
+    request.nextUrl.pathname === "/privacy/" ||
     request.nextUrl.pathname === "/admin" ||
     request.nextUrl.pathname.startsWith("/admin/")
   ) {

@@ -34,6 +34,7 @@ import type {
   Investigation,
   PreservationDiagnostic,
 } from "./workspace-contracts";
+import type { DeletionCase } from "../deletion/contracts";
 
 export class AdminApiError extends Error {
   constructor(
@@ -164,6 +165,9 @@ export function createAdminApi(
     return record;
   };
   return {
+    deletionRequests: (cursor = "") => data<Page<DeletionCase>>(`/workspace/account-deletions${query({ cursor, limit: 30 })}`),
+    reviewDeletionRequest: (id: string, input: { status: "in_review" | "on_hold"; publicMessage: string; reason: string; expectedRevision: number }) =>
+      data<Omit<DeletionCase, "account" | "legacyTicketId">>(`/workspace/account-deletions/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify(input) }),
     overview: (days = 30) =>
       data<Geography>(`/platform-analytics/world-domination${query({ days })}`),
     staffAuthority: () => data<StaffAuthority>("/workspace/me"),
