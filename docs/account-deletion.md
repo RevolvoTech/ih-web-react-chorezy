@@ -70,8 +70,13 @@ these browser paths, but their authentication and maintenance checks remain.
    access, revoked/expired sessions, unauthorized staff and actual delivery
    failures. Complete separate native/store and associated-data erasure acceptance.
 
-The proposed one-year inactivity deletion, warning a month beforehand and final
-completion email are a separate lifecycle. They are not enabled by this change.
+The owner subsequently approved two-year inactivity deletion, a warning at least
+30 days beforehand and a final completion email after actual erasure. This is a
+separate automated lifecycle and remains unfinished. Ordinary app/web deletion
+must be self-service; this staff queue is optional visibility and exception
+handling, not routine approval. The backend follow-up retires the conflicting
+30-day onboarding cleanup in source; an existing `expire_unverified_accounts`
+runtime TTL index still requires a separately approved exact operator removal.
 
 ## Rollback boundary
 
