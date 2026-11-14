@@ -6,7 +6,7 @@ type TurnstileApi = { render: (element: HTMLElement, options: Record<string, unk
   remove: (id: string) => void };
 declare global { interface Window { turnstile?: TurnstileApi } }
 
-export function PrivacyChallenge({ onToken, resetKey }: { onToken: (token: string) => void; resetKey: number }) {
+export function PrivacyChallenge({ onToken, resetKey, purpose = "account" }: { onToken: (token: string) => void; resetKey: number; purpose?: "account" | "claim" }) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   useEffect(() => { callback.current = onToken; }, [onToken]);
@@ -27,6 +27,6 @@ export function PrivacyChallenge({ onToken, resetKey }: { onToken: (token: strin
   return <>{key && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
     strategy="afterInteractive" onReady={() => setReady(true)} onError={() => setError("The human check could not load. Reload this page to try again.")} />}
     <div ref={container} />
-    {(!key || error) && <p role="alert">{error || "Account verification is not available on this website yet. No request has been submitted."}</p>}
+    {(!key || error) && <p role="alert">{error || `${purpose === "claim" ? "Claim" : "Account"} verification is not available on this website yet. No request has been submitted.`}</p>}
   </>;
 }

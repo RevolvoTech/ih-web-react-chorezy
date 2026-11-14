@@ -1,10 +1,12 @@
 export type DeletionRequest = {
   reference: string;
-  status: "requested" | "in_review" | "on_hold";
+  status: "requested" | "in_review" | "on_hold" | "deleting" | "needs_reconciliation" | "completed" | "cancelled";
   requestedAt: string;
   updatedAt: string;
   message: string;
-  deletionCompleted: false;
+  deletionCompleted: boolean;
+  completedAt?: string;
+  backupsExpireBy?: string;
 };
 export type DeletionCase = DeletionRequest & {
   id: string;
@@ -20,10 +22,18 @@ export function parseDeletionResponse(payload: unknown): DeletionRequest | null 
   if (data.request === null) return null;
   const row = data.request as DeletionRequest;
   if (!row || typeof row.reference !== "string" || !/^DEL-[a-f0-9-]{36}$/.test(row.reference) ||
-      !["requested", "in_review", "on_hold"].includes(row.status) || row.deletionCompleted !== false ||
+      !["requested", "in_review", "on_hold", "deleting", "needs_reconciliation", "completed", "cancelled"].includes(row.status) || row.deletionCompleted !== (row.status === "completed") ||
       typeof row.message !== "string" || !Number.isFinite(Date.parse(row.requestedAt)) ||
       !Number.isFinite(Date.parse(row.updatedAt))) throw new Error("The deletion-request status could not be confirmed.");
+  if (row.status === "completed" && (!row.completedAt || !row.backupsExpireBy ||
+      !Number.isFinite(Date.parse(row.completedAt)) || !Number.isFinite(Date.parse(row.backupsExpireBy)) ||
+      Date.parse(row.backupsExpireBy) < Date.parse(row.completedAt))) throw new Error("The deletion-completion receipt could not be confirmed.");
   return row;
+}
+
+export function deletionStatusTitle(status: DeletionRequest["status"]) {
+  return { requested: "Request received", in_review: "Under review", on_hold: "On hold", deleting: "Deleting your account",
+    needs_reconciliation: "Deletion needs review", completed: "Account deleted", cancelled: "Deletion cancelled" }[status];
 }
 
 export function privacyApiBase(value: string) {

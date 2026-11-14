@@ -9,6 +9,8 @@ export function proxy(request: NextRequest) {
   if (
     request.nextUrl.pathname === "/account-deletion" ||
     request.nextUrl.pathname === "/account-deletion/" ||
+    request.nextUrl.pathname === "/account-claims" ||
+    request.nextUrl.pathname.startsWith("/account-claims/") ||
     request.nextUrl.pathname === "/privacy" ||
     request.nextUrl.pathname === "/privacy/" ||
     request.nextUrl.pathname === "/admin" ||

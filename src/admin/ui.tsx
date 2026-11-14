@@ -69,11 +69,13 @@ export function Panel({
 }
 export function Metrics({
   values,
+  variant = "default",
 }: {
   values: { label: string; value: ReactNode }[];
+  variant?: "default" | "money";
 }) {
   return (
-    <dl className="admin-metrics">
+    <dl className={`admin-metrics${variant === "money" ? " admin-metrics--money" : ""}`}>
       {values.map((item) => (
         <div key={item.label}>
           <dt>{item.label}</dt>

@@ -35,6 +35,7 @@ import type {
   PreservationDiagnostic,
 } from "./workspace-contracts";
 import type { DeletionCase } from "../deletion/contracts";
+import { parseClosureBalances, type ClosureLifecycle } from "./closure-balance-contracts";
 
 export class AdminApiError extends Error {
   constructor(
@@ -165,6 +166,11 @@ export function createAdminApi(
     return record;
   };
   return {
+    closureBalances: async (input: { cursor?: string; email?: string; lifecycle?: ClosureLifecycle; view?: "outstanding" | "all" } = {}) =>
+      parseClosureBalances(await data<unknown>(`/workspace/account-closure-balances${query({ ...input, limit: 30 })}`)),
+    reconcileClosureClaim: (id: string, action: "payment" | "account", stripeAccountId?: string) =>
+      data<{ status?: string; reconciled?: boolean }>(`/workspace/account-closure-balances/${encodeURIComponent(id)}/reconcile-${action}`,
+        { method: "POST", body: JSON.stringify(stripeAccountId ? { stripeAccountId } : {}) }),
     deletionRequests: (cursor = "") => data<Page<DeletionCase>>(`/workspace/account-deletions${query({ cursor, limit: 30 })}`),
     reviewDeletionRequest: (id: string, input: { status: "in_review" | "on_hold"; publicMessage: string; reason: string; expectedRevision: number }) =>
       data<Omit<DeletionCase, "account" | "legacyTicketId">>(`/workspace/account-deletions/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify(input) }),

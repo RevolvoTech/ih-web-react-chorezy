@@ -355,6 +355,15 @@ html:has(.chorezy-admin) {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.admin-metrics.admin-metrics--money {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+}
+.admin-metrics--money > div {
+  min-width: 0;
+}
+.admin-metrics--money dd {
+  overflow-wrap: anywhere;
+}
 .admin-panel {
   min-width: 0;
   background: var(--surface);

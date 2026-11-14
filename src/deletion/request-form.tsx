@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { parseDeletionResponse, privacyApiBase, type DeletionRequest } from "./contracts";
 import { PrivacyChallenge } from "./turnstile";
+import { DeletionReceiptPanel } from "./receipt-panel";
 
 const roles = ["Chore poster", "Adult helper", "Young helper", "Guardian", "Business"];
 export function DeletionRequestForm() {
@@ -77,10 +78,17 @@ export function DeletionRequestForm() {
     if (current()) { setRequest(parseDeletionResponse(status)); setChecked(true); setConfirmed(false); }
   }); }
   function submit() { void run(async current => {
-    if (!checked || !confirmed || request) return;
+    if (!checked || !confirmed || request && request.status !== "cancelled") return;
     const response = await send("/", "POST", { confirmDeletion: true, source: "web" }, token);
     const receipt = parseDeletionResponse(response);
     if (!receipt) throw new Error("The deletion request receipt was not returned. Check status before trying again.");
+    if (current()) { setRequest(receipt); setConfirmed(false); }
+  }); }
+  function cancel() { void run(async current => {
+    if (!request || !["requested", "in_review", "on_hold"].includes(request.status)) return;
+    const response = await send("/cancel", "POST", { reference: request.reference }, token);
+    const receipt = parseDeletionResponse(response);
+    if (!receipt || receipt.reference !== request.reference || receipt.status !== "cancelled") throw new Error("Cancellation has not been confirmed. Refresh your request status.");
     if (current()) { setRequest(receipt); setConfirmed(false); }
   }); }
   return <section className="deletion-card" aria-labelledby="deletion-form-title" aria-busy={busy}>
@@ -98,16 +106,15 @@ export function DeletionRequestForm() {
       <button className="button button--primary" disabled={busy || !captcha} type="submit">{busy ? "Verifying…" : phase === "signIn" ? "Send verification code" : "Verify email code"}</button>
       {phase === "code" && <button className="deletion-link" type="button" disabled={busy} onClick={signOut}>Start again</button>}
     </form> : <>
-      {request ? <div className="deletion-notice" role="status">
-        <h3>{request.status === "requested" ? "Request received" : request.status === "in_review" ? "Under review" : "On hold"}</h3>
-        <p>Reference: <strong>{request.reference}</strong></p>
-        <p>Requested {new Date(request.requestedAt).toLocaleDateString()}.</p>
-        <p>{request.message || "Your request has been recorded. Deletion has not been confirmed."}</p>
-      </div> : checked ? <>
+      {request ? <DeletionReceiptPanel request={request} busy={busy} onCancel={cancel} /> : checked ? <>
         <p>You are requesting deletion of your account and associated personal data. Active work, balances, disputes and records that must be retained need to be handled safely.</p>
         <label className="deletion-confirm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e => setConfirmed(e.target.checked)} />I want to request deletion of this Chorezy account and its associated personal data.</label>
         <button className="button deletion-danger" disabled={busy || !confirmed} onClick={submit}>{busy ? "Submitting…" : "Request deletion"}</button>
       </> : <p role="status">Check your request status before submitting.</p>}
+      {request?.status === "cancelled" && <>
+        <label className="deletion-confirm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />I want to start a new deletion request for this account.</label>
+        <button className="button deletion-danger" disabled={busy || !confirmed} onClick={submit}>{busy ? "Submitting…" : "Request deletion again"}</button>
+      </>}
       <button className="deletion-link" disabled={busy} onClick={refresh}>{busy ? "Checking…" : "Refresh status"}</button>
       <button className="deletion-link" disabled={busy} onClick={signOut}>Clear this session</button>
     </>}
