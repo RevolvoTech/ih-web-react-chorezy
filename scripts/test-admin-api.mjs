@@ -7,12 +7,19 @@ const source = await readFile(
   new URL("../src/admin/api.ts", import.meta.url),
   "utf8",
 );
+const closureBalanceSource = await readFile(
+  new URL("../src/admin/closure-balance-contracts.ts", import.meta.url),
+  "utf8",
+);
+const closureBalanceModule = `data:text/javascript;base64,${Buffer.from(ts.transpileModule(closureBalanceSource, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+}).outputText).toString("base64")}`;
 const compiled = ts.transpileModule(source, {
   compilerOptions: {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
   },
-}).outputText;
+}).outputText.replace('from "./closure-balance-contracts"', `from "${closureBalanceModule}"`);
 const { createAdminApi, normalizeApiBase, AdminApiError, withTimeout } =
   await import(
     `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`

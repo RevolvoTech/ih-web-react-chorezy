@@ -1,21 +1,13 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { isPrivateRoute } from "./privacy/routes";
 
 const LAUNCH_COUNTRY = "US";
 
 export function proxy(request: NextRequest) {
   // Staff can operate from outside the consumer launch region. Data access is
   // still authorized by Supabase and every Chorezy admin API endpoint.
-  if (
-    request.nextUrl.pathname === "/account-deletion" ||
-    request.nextUrl.pathname === "/account-deletion/" ||
-    request.nextUrl.pathname === "/account-claims" ||
-    request.nextUrl.pathname.startsWith("/account-claims/") ||
-    request.nextUrl.pathname === "/privacy" ||
-    request.nextUrl.pathname === "/privacy/" ||
-    request.nextUrl.pathname === "/admin" ||
-    request.nextUrl.pathname.startsWith("/admin/")
-  ) {
+  if (isPrivateRoute(request.nextUrl.pathname)) {
     const response = NextResponse.next();
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");

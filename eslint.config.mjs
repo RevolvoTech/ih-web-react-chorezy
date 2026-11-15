@@ -5,5 +5,5 @@ import nextTypeScript from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
-  globalIgnores([".next/**", ".next-admin-qa/**", ".next-deletion-qa/**", ".netlify/**", "dist/**", ".playwright-cli/**", "output/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".next-admin-qa/**", ".next-deletion-qa/**", ".next-privacy-qa/**", ".netlify/**", "dist/**", ".playwright-cli/**", "output/**", "next-env.d.ts"]),
 ]);

@@ -2,6 +2,7 @@ node_modules/
 .next/
 .next-admin-qa/
 .next-deletion-qa/
+.next-privacy-qa/
 out/
 dist/
 *.tsbuildinfo

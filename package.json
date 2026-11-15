@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:deletion": "node --test scripts/test-deletion-contract.mjs",
+    "test:deletion": "node --test scripts/test-deletion-contract.mjs scripts/test-privacy-routes.mjs",
     "check": "npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
