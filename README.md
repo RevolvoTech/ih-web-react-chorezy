@@ -41,6 +41,17 @@ Never commit `.env` or Supabase service-role credentials.
 | `REFERRAL_SALT` | Secret salt for deterministic legacy-compatible `CF-` referral codes |
 | `SUPABASE_ANON_KEY` | Optional; reserved for future public read-only features |
 | `NEXT_PUBLIC_API_BASE_URL` | Optional until the public site calls the Chorezy API; normally `https://api.chorezy.com` |
+| `NEXT_PUBLIC_CHOREZY_ADMIN_API_URL` | Staff API address: `https://api.chorezy.com/api/v1` |
+| `NEXT_PUBLIC_STAFF_SUPABASE_URL` | Existing staff Supabase project URL; must match the backend authority |
+| `NEXT_PUBLIC_STAFF_SUPABASE_ANON_KEY` | Public anonymous key for staff sign-in; never use a service-role or secret key |
+
+The staff workspace is at `https://chorezy.com/admin/`. Its three public settings
+are compiled into the browser build, so changing them requires a rebuild.
+The production settings and login entry were corrected on December 4, 2026 by
+rebuilding the existing website deployment. No staff credentials belong in the
+browser bundle. Sign-in checks the existing Supabase `is_admin` authority and
+the backend enforces staff permissions; public configuration grants no access.
+One final authorized staff/MFA session check remains before launch.
 
 ## Deployment
 
