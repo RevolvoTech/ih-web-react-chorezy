@@ -51,8 +51,9 @@ The production settings and login entry were corrected on December 4, 2026 by
 rebuilding the existing website deployment. No staff credentials belong in the
 browser bundle. Sign-in checks the existing Supabase `is_admin` authority and
 the backend enforces staff permissions; public configuration grants no access.
-The owner selected WireGuard plus password for staff access. The coordinated
-backend/proxy candidate retains server-managed permissions and action audits;
+The owner selected WireGuard plus password for staff access. The live proxy
+restricts staff paths on the canonical, QA and legacy API hosts. The coordinated
+backend candidate serves QA and retains server-managed permissions and action audits;
 one final authorized report-response check remains before launch. The console
 uses the backend's `stepUpVerified` result without representing VPN access as MFA.
 
@@ -61,6 +62,9 @@ On the configured Windows staff PC, connect `revolvotech-admin` and run
 It opens a dedicated Chrome profile and sends the API hostnames through
 `10.77.0.1` with normal HTTPS verification. It needs no administrator access,
 does not edit system DNS or the hosts file, and retains the normal staff login.
+If Chrome asks for local-network access, allow it for `https://chorezy.com` in
+this staff profile; the normal permission is required for its private API route.
+See [Chrome's local-network permission guide](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access).
 The private API mapping is specific to this operator setup; new peers require
 their own reviewed VPN/proxy admission. The website remains public.
 
