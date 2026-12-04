@@ -337,7 +337,7 @@ export function InvestigationControls({
       {!allowed && (
         <Notice>
           Investigation changes require specific staff permission and a
-          currently verified MFA session.
+          currently verified staff session.
         </Notice>
       )}
       <form

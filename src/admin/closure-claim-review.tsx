@@ -9,7 +9,7 @@ export function ClosureClaimReview({review, allowed, busy, candidate, message, o
   return <Panel title="Reconcile original claim" variant="padded"><dl className="admin-facts"><Fact label="Reference">{review.reference}</Fact>
       <Fact label="Contact">{review.email}</Fact><Fact label="Amount owed">{closureMoney(review.owedCents, review.currency)}</Fact></dl>
       <Notice>These actions verify existing Stripe records. They do not initiate a new payment or create a replacement payout account.</Notice>
-      {!allowed && <Notice>Current finance.read and operations.retry permissions with staff MFA are required.</Notice>}
+      {!allowed && <Notice>Current finance.read and operations.retry permissions with a verified staff session are required.</Notice>}
       {message && <Notice error>{message}</Notice>}
       {review.claimAccountReview && <form className="admin-form" onSubmit={event => { event.preventDefault(); onAccount(); }}>
         <label>Original Stripe connected account ID<input required pattern="acct_[A-Za-z0-9_]+" maxLength={110} value={candidate} disabled={!allowed || busy} onChange={event => onCandidate(event.target.value)} aria-describedby="claim-account-help" /></label>

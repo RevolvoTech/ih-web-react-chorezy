@@ -394,7 +394,7 @@ function ReferralsPage() {
                 {!permitted && (
                   <Notice>
                     Referral releases require referrals.write authority and a
-                    verified staff MFA session.
+                    verified staff session.
                   </Notice>
                 )}
               </div>

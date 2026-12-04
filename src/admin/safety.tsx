@@ -460,7 +460,7 @@ export function SafetyPage() {
                 {!actionAllowed && (
                   <Notice>
                     {privileged && !isNote
-                      ? "Permanent, device and network restrictions require safety.privileged authority and a verified staff MFA session."
+                      ? "Permanent, device and network restrictions require safety.privileged authority and a verified staff session."
                       : `Your staff account needs ${isNote ? "support.write" : "safety.write"} authority for this action.`}
                   </Notice>
                 )}

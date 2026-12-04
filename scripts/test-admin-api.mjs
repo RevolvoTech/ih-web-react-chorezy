@@ -145,6 +145,24 @@ test("session loss and denied API responses clear the staff workspace boundary",
     else globalThis.window = previousWindow;
   }
 });
+
+test("a VPN disconnection keeps the signed-in session while surfacing reconnection guidance", async () => {
+  const previousWindow = globalThis.window;
+  const revoked = [];
+  globalThis.window = { dispatchEvent: (event) => revoked.push(event.type) };
+  try {
+    await assert.rejects(
+      createAdminApi("https://api.chorezy.com", async () => "fixture", async () =>
+        response({ code: "STAFF_VPN_REQUIRED", message: "Connect to the Chorezy staff VPN, then try again." }, 403),
+      ).overview(),
+      (error) => error.code === "STAFF_VPN_REQUIRED" && /Connect/.test(error.message),
+    );
+    assert.deepEqual(revoked, []);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
 test("rejects malformed or incomplete successful provider responses", async () => {
   await assert.rejects(
     createAdminApi(

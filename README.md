@@ -51,7 +51,18 @@ The production settings and login entry were corrected on December 4, 2026 by
 rebuilding the existing website deployment. No staff credentials belong in the
 browser bundle. Sign-in checks the existing Supabase `is_admin` authority and
 the backend enforces staff permissions; public configuration grants no access.
-One final authorized staff/MFA session check remains before launch.
+The owner selected WireGuard plus password for staff access. The coordinated
+backend/proxy candidate retains server-managed permissions and action audits;
+one final authorized report-response check remains before launch. The console
+uses the backend's `stepUpVerified` result without representing VPN access as MFA.
+
+On the configured Windows staff PC, connect `revolvotech-admin` and run
+`powershell -ExecutionPolicy Bypass -File scripts/open-staff-console.ps1`.
+It opens a dedicated Chrome profile and sends the API hostnames through
+`10.77.0.1` with normal HTTPS verification. It needs no administrator access,
+does not edit system DNS or the hosts file, and retains the normal staff login.
+The private API mapping is specific to this operator setup; new peers require
+their own reviewed VPN/proxy admission. The website remains public.
 
 ## Deployment
 
@@ -71,6 +82,8 @@ Vercel deploys the Next.js route handler at `/api/waitlist/` and provides the
 npm run typecheck
 npm run lint
 npm run build
+node --test scripts/test-admin-api.mjs
+node --experimental-strip-types --test scripts/test-staff-access.mts
 ```
 
 Next.js pre-renders the indexed pages and generates the robots and sitemap routes. The build fails if legacy Choreo/Choreify domains or names leak into indexed SEO output.

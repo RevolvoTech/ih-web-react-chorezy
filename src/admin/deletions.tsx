@@ -44,7 +44,7 @@ export function DeletionsPage() {
         <AdminButton variant="secondary" disabled={!result.data?.nextCursor || result.loading || busy || !!result.error} onClick={() => { setSelected(null); setCursor(result.data!.nextCursor!); }}>Next page</AdminButton></div>
     </Panel>
     {selected && <Panel title="Review request" variant="padded"><dl className="admin-facts"><Fact label="Reference">{selected.reference}</Fact><Fact label="Account">{selected.account?.email}</Fact><Fact label="Requested">{time(selected.requestedAt)}</Fact></dl>
-      {!allowed && <Notice>Current support.write permission and staff MFA are required to update a request.</Notice>}
+      {!allowed && <Notice>Current support.write permission and a verified staff session are required to update a request.</Notice>}
       {!editable && <Notice>This request is read-only because cleanup has started or the request has ended.</Notice>}
       {error && <Notice error>{error}</Notice>}
       <form onSubmit={event => { event.preventDefault(); void save(); }} className="admin-form">

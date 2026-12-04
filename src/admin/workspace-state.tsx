@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, type ReactNode } from "react";
 import { useAdmin } from "./auth";
 import { useRemote } from "./hooks";
 import type { AttentionCounts, StaffAuthority } from "./workspace-contracts";
+export { canAct } from "./staff-access";
 const Context = createContext<{
   authority: StaffAuthority | null;
   counts: AttentionCounts | null;
@@ -37,14 +38,4 @@ export function useWorkspace() {
   const state = useContext(Context);
   if (!state) throw new Error("Staff workspace provider is required");
   return state;
-}
-export function canAct(
-  authority: StaffAuthority | null,
-  capability: string,
-  mfa = false,
-) {
-  return Boolean(
-    authority?.capabilities.includes(capability) &&
-    (!mfa || authority.assuranceLevel === "aal2"),
-  );
 }

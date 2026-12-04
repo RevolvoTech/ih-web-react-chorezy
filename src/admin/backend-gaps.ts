@@ -19,7 +19,7 @@ export const adminContractGaps: readonly AdminContractGap[] = [
     requiredAuthority: "Chorezy backend",
     missingContracts: [
       "Trusted production staff capability/audit provisioning and deployment",
-      "Genuine current-MFA staff mutation verification",
+      "Genuine current-policy staff mutation verification",
       "Mobile restricted-account support/emergency integration",
     ],
     verificationGate: "Restriction concurrency, appeal and emergency access",

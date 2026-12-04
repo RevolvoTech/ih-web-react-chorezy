@@ -123,6 +123,7 @@ export function createAdminApi(
             ![
               "STAFF_CAPABILITY_REQUIRED",
               "STAFF_MFA_REQUIRED",
+              "STAFF_VPN_REQUIRED",
               "TICKET_OWNER_REQUIRED",
             ].includes(body?.code))) &&
         typeof window !== "undefined"

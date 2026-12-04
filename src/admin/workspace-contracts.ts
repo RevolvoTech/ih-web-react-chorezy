@@ -46,6 +46,7 @@ export interface StaffAuthority {
   permissionsConfigured: boolean;
   mfaEnrolled: boolean;
   assuranceLevel: string;
+  stepUpVerified?: boolean;
 }
 export interface AttentionCounts {
   supportUnread: number;
