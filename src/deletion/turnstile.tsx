@@ -1,10 +1,6 @@
 "use client";
-import Script from "next/script";
-import { useEffect, useId, useRef, useState } from "react";
-
-type TurnstileApi = { render: (element: HTMLElement, options: Record<string, unknown>) => string;
-  remove: (id: string) => void };
-declare global { interface Window { turnstile?: TurnstileApi } }
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { getInitialTurnstileState, getTurnstileState, loadTurnstile, subscribeToTurnstile } from "./load-turnstile";
 
 const unavailable = {
   account: "Account verification is not available on this website yet. No request has been submitted.",
@@ -13,16 +9,20 @@ const unavailable = {
 };
 
 export function PrivacyChallenge({ onToken, resetKey, purpose = "account" }: { onToken: (token: string) => void; resetKey: number; purpose?: keyof typeof unavailable }) {
-  const scriptId = useId();
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   useEffect(() => { callback.current = onToken; }, [onToken]);
-  const [ready, setReady] = useState(false);
+  const script = useSyncExternalStore(subscribeToTurnstile, getTurnstileState, getInitialTurnstileState);
+  const api = typeof script === "object" ? script : null;
   const [error, setError] = useState("");
   const [waitlistSize, setWaitlistSize] = useState<"flexible" | "compact" | null>(null);
   const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const isWaitlist = purpose === "waitlist";
   const size = isWaitlist ? waitlistSize : "flexible";
+
+  useEffect(() => {
+    if (key && getTurnstileState() === "idle") loadTurnstile();
+  }, [key]);
 
   useEffect(() => {
     const element = container.current;
@@ -36,8 +36,7 @@ export function PrivacyChallenge({ onToken, resetKey, purpose = "account" }: { o
   }, [isWaitlist, key]);
 
   useEffect(() => {
-    if (!ready || !key || !size || !container.current || !window.turnstile) return;
-    const api = window.turnstile;
+    if (!api || !key || !size || !container.current) return;
     const id = api.render(container.current, { sitekey: key, theme: "light", size,
       ...(isWaitlist && { action: "waitlist", appearance: "always" }),
       callback: (token: string) => { setError(""); callback.current(token); },
@@ -46,16 +45,14 @@ export function PrivacyChallenge({ onToken, resetKey, purpose = "account" }: { o
       "error-callback": () => { callback.current(""); setError("The human check could not load. Retry or reload this page."); },
     });
     return () => { api.remove(id); callback.current(""); };
-  }, [ready, key, size, isWaitlist, resetKey]);
-  const scriptError = () => setError("The human check could not load. Reload this page to try again.");
-  const scriptReady = () => {
-    if (window.turnstile) setReady(true);
-    else scriptError();
-  };
-  return <>{key && <Script id={scriptId} src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-    strategy="afterInteractive" onLoad={scriptReady} onReady={scriptReady} onError={scriptError} />}
+  }, [api, key, size, isWaitlist, resetKey]);
+  return <>
     <div ref={container} />
-    {isWaitlist && key && !ready && !error && <p className="field-help" role="status">Loading security check…</p>}
+    {isWaitlist && key && (script === "idle" || script === "loading") && <p className="field-help" role="status">Loading security check…</p>}
+    {key && script === "failed" && <div>
+      <p role="alert">The security check could not load.</p>
+      <button className="button button--secondary" onClick={loadTurnstile} type="button">Retry security check</button>
+    </div>}
     {(!key || error) && <p role="alert">{error || unavailable[purpose]}</p>}
   </>;
 }
