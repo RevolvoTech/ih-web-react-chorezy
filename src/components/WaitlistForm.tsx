@@ -72,6 +72,7 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!captchaToken || status === "submitting") return;
     setMessage("");
     setErrorField(null);
 
@@ -96,12 +97,6 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
       setErrorField("postalCode");
       setMessage("Enter a valid U.S. ZIP code.");
       postalRef.current?.focus();
-      return;
-    }
-
-    if (!captchaToken) {
-      setStatus("error");
-      setMessage("Complete the security check, then try again.");
       return;
     }
 
@@ -306,7 +301,7 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
         />
       </div>
 
-      <div className="field--wide">
+      <div className="field--wide waitlist-challenge">
         <PrivacyChallenge onToken={setCaptchaToken} resetKey={captchaReset} purpose="waitlist" />
       </div>
 
@@ -314,7 +309,7 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
         <p className="form-message" id={errorId} role="alert">{message}</p>
       )}
 
-      <button className="button button--primary field--wide" disabled={status === "submitting"} type="submit">
+      <button className="button button--primary field--wide" disabled={!captchaToken || status === "submitting"} type="submit">
         {status === "submitting" ? "Saving your place…" : "Join the U.S. waitlist"}
         {status !== "submitting" && <Icon name="arrow" />}
       </button>
