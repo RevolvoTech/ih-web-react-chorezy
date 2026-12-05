@@ -1,4 +1,5 @@
 import { FormEvent, useRef, useState } from "react";
+import { PrivacyChallenge } from "../deletion/turnstile";
 import { Icon, RoleIcon } from "./Icons";
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
@@ -53,6 +54,8 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
   const [errorField, setErrorField] = useState<ErrorField>(null);
   const [successData, setSuccessData] = useState<SuccessData | null>(null);
   const [copyLabel, setCopyLabel] = useState("Copy referral link");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
   const successRef = useRef<HTMLDivElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const roleRef = useRef<HTMLInputElement>(null);
@@ -96,6 +99,12 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
       return;
     }
 
+    if (!captchaToken) {
+      setStatus("error");
+      setMessage("Complete the security check, then try again.");
+      return;
+    }
+
     setStatus("submitting");
 
     try {
@@ -109,6 +118,7 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
           email: values.email.trim(),
           postalCode: values.postalCode.trim().toUpperCase(),
           referral,
+          captchaToken,
         }),
       });
       const payload = (await response.json()) as {
@@ -145,6 +155,9 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
           ? error.message
           : "We could not save your place right now. Please try again.",
       );
+    } finally {
+      setCaptchaToken("");
+      setCaptchaReset((previous) => previous + 1);
     }
   }
 
@@ -291,6 +304,10 @@ export function WaitlistForm({ idPrefix = "waitlist", variant = "default" }: Wai
           tabIndex={-1}
           value={values.website}
         />
+      </div>
+
+      <div className="field--wide">
+        <PrivacyChallenge onToken={setCaptchaToken} resetKey={captchaReset} purpose="waitlist" />
       </div>
 
       {message && (

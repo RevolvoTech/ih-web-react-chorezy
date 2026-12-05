@@ -5,6 +5,8 @@ import { NextResponse } from "next/server";
 const REFERRAL_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ALLOWED_ROLES = new Set(["chore-poster", "adult-helper", "young-helper", "guardian", "business"]);
 const PRODUCTION_ORIGINS = new Set(["https://chorezy.com", "https://www.chorezy.com"]);
+const WAITLIST_HOSTNAMES = new Set(["chorezy.com", "www.chorezy.com"]);
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1"]);
 
 function json(message: string, status = 200, data: Record<string, unknown> = {}) {
   return NextResponse.json({ message, ...data }, { status, headers: { "Cache-Control": "no-store" } });
@@ -24,24 +26,43 @@ function validPostalCode(value: string) {
   return /^\d{5}(?:-\d{4})?$/.test(value);
 }
 
+async function verifyWaitlistCaptcha(token: string, secret: string, isLocal: boolean) {
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret, response: token }),
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("Turnstile validation service returned an error");
+
+  const result = await response.json();
+  return result?.success === true && result.action === "waitlist" &&
+    (WAITLIST_HOSTNAMES.has(result.hostname) || (isLocal && LOCAL_HOSTNAMES.has(result.hostname)));
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin") ?? "";
-  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  if (origin && !PRODUCTION_ORIGINS.has(origin) && !(process.env.NODE_ENV !== "production" && isLocal)) {
+  const isLocal = process.env.NODE_ENV !== "production" && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (origin && !PRODUCTION_ORIGINS.has(origin) && !isLocal) {
     return json("Origin not allowed.", 403);
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const referralSalt = process.env.REFERRAL_SALT;
-  if (!supabaseUrl || !serviceRoleKey || !referralSalt) {
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!supabaseUrl || !serviceRoleKey || !referralSalt || !turnstileSecret) {
     console.error("Chorezy waitlist is missing required server configuration.");
     return json("The waitlist is temporarily unavailable. Please try again shortly.", 503);
   }
 
   let input: Record<string, unknown>;
   try {
-    input = await request.json() as Record<string, unknown>;
+    const value = await request.json();
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return json("The submitted form could not be read.", 400);
+    }
+    input = value;
   } catch {
     return json("The submitted form could not be read.", 400);
   }
@@ -60,6 +81,17 @@ export async function POST(request: Request) {
   if (!ALLOWED_ROLES.has(role)) return json("Choose how you plan to use Chorezy.", 400);
   if (country !== "US" || !validPostalCode(postalCode)) {
     return json("Enter a valid U.S. ZIP code.", 400);
+  }
+
+  const captchaToken = typeof input.captchaToken === "string" ? input.captchaToken.trim() : "";
+  const captchaMessage = "Complete the security check, then try again.";
+  if (!captchaToken || captchaToken.length > 2048) return json(captchaMessage, 400);
+  try {
+    if (!(await verifyWaitlistCaptcha(captchaToken, turnstileSecret, isLocal))) {
+      return json(captchaMessage, 400);
+    }
+  } catch {
+    return json("The security check is temporarily unavailable. Please try again shortly.", 503);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -103,6 +135,7 @@ export async function POST(request: Request) {
       brand: "Chorezy",
       market: "united_states",
       source_domain: "chorezy.com",
+      turnstile_verified: true,
       submitted_at: new Date().toISOString(),
     },
   });

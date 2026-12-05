@@ -39,11 +39,16 @@ Never commit `.env` or Supabase service-role credentials.
 | `SUPABASE_URL` | Existing Revolvo Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only insert access for the waitlist function |
 | `REFERRAL_SALT` | Secret salt for deterministic legacy-compatible `CF-` referral codes |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public Turnstile widget key for the website forms |
+| `TURNSTILE_SECRET_KEY` | Matching server-only key for validating waitlist submissions |
 | `SUPABASE_ANON_KEY` | Optional; reserved for future public read-only features |
 | `NEXT_PUBLIC_API_BASE_URL` | Optional until the public site calls the Chorezy API; normally `https://api.chorezy.com` |
 | `NEXT_PUBLIC_CHOREZY_ADMIN_API_URL` | Staff API address: `https://api.chorezy.com/api/v1` |
 | `NEXT_PUBLIC_STAFF_SUPABASE_URL` | Existing staff Supabase project URL; must match the backend authority |
 | `NEXT_PUBLIC_STAFF_SUPABASE_ANON_KEY` | Public anonymous key for staff sign-in; never use a service-role or secret key |
+
+Use a Managed Turnstile widget that allows `chorezy.com` and `www.chorezy.com`.
+The waitlist requires a valid `waitlist` action token before it accesses Supabase.
 
 The staff workspace is at `https://chorezy.com/admin/`. Its three public settings
 are compiled into the browser build, so changing them requires a rebuild.
